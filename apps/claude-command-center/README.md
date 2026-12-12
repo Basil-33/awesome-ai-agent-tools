@@ -15,8 +15,14 @@ A personal Claude prompt library in Arabic, as a single HTML file.
 - مولّد برومبت من وصف المهمة، ومقارنة نتيجة الأصلي والمحسّن جنباً إلى جنب، وأسئلة متابعة بعد التشغيل.
 
 ## التشغيل
-- **داخل claude.ai** (كـ Artifact): الحفظ في حسابك، وأزرار Claude والتنزيل تعمل.
-- **محلياً**: افتح `index.html` في أي متصفح. تُحفظ المكتبة في المتصفح (localStorage)، وتختفي أزرار Claude لأنها تحتاج بيئة claude.ai.
+- **داخل claude.ai** (كـ Artifact): الحفظ في حسابك، وكل أزرار Claude تعمل مباشرة داخل التطبيق.
+- **كموقع مستقل** (GitHub Pages أو أي متصفح): يعمل على أي جوال أو متصفح، والمكتبة تُحفظ في المتصفح. «حسّن» و«أنشئ» يفتحان Claude والطلب مكتوب فيه، ثم تلصق الرد في التطبيق لترى الفرق وتحفظ.
+
+### على iPhone بنظام أقدم من iOS 26
+Claude لا يفتح الـ Artifacts الخاصة في Safari قبل iOS 26. استخدم النسخة المستقلة:
+1. في GitHub: Settings ← Pages ← Source: **Deploy from a branch** ← الفرع **main** والمجلد **/ (root)** ← Save.
+2. افتح `https://<اسم-المستخدم>.github.io/awesome-ai-agent-tools/apps/claude-command-center/`
+3. في Safari: زر المشاركة ← **إضافة إلى الشاشة الرئيسية**، فيصير له أيقونة ويفتح كتطبيق.
 
 ## Features
 - Save prompts with search, categories, favorites and usage counts.
@@ -25,4 +31,4 @@ A personal Claude prompt library in Arabic, as a single HTML file.
 - Export any prompt as a Claude Code `SKILL.md`.
 - 10 starter templates, JSON backup/import, undo on delete.
 
-Open `index.html` locally to use it with browser storage.
+Open `index.html` locally or on GitHub Pages to use it with browser storage. Outside claude.ai, "Improve" and "Generate" open Claude with the request filled in, and you paste the reply back. It can be added to the iPhone Home Screen.
