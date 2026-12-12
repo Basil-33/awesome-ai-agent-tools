@@ -90,6 +90,7 @@ dialog .in{padding:22px;display:grid;gap:10px}
       <h1>مركز قيادة Claude</h1>
       <p class="sub">مكتبة برومبتاتك المجربة: احفظ، عبّئ المتغيرات، انسخ أو شغّل، وحسّن بضغطة.</p>
     </div>
+    <button id="bInst" class="ghost" hidden>ثبّته كتطبيق</button>
     <button id="bTpl" class="ghost">قوالب جاهزة</button>
     <button id="bBak" class="ghost">نسخ احتياطي</button>
     <button id="bNew" class="pri">+ برومبت جديد</button>
@@ -534,6 +535,9 @@ const timer=setTimeout(useLocal,10000);
     if(!C?.use){clearTimeout(timer);return useLocal()}
     C.use("sample").then(s=>{sample=s;renderPanel()}).catch(()=>{});
     C.use("downloads").then(d=>{downloads=d}).catch(()=>{});
+    C.use("desktop").then(async d=>{if(!d?.install)return;const b=$("#bInst");const st=await d.install.state();
+      if(st==="available"){b.hidden=false;b.onclick=async()=>{try{await d.install.request()}catch(e){toast("لم يكتمل التثبيت")}}}
+      else if(st==="installed"&&d.install.open){b.hidden=false;b.textContent="افتح التطبيق";b.onclick=()=>d.install.open()}}).catch(()=>{});
     const [db,user]=await Promise.all([C.use("db"),C.use("user")]);
     if(!db||!user){clearTimeout(timer);return useLocal()}
     const id=await user.id();
