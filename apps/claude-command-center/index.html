@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز قيادة Claude</title>
+<meta name="claude:search" content="A personal prompt library for Claude in Arabic: save tested prompts with {variables}, defaults and dropdown options, fill them in, copy them, open them in Claude or run them right here with follow-up questions. Claude can generate a prompt from a task, rewrite one in a clearer structure and compare both outputs side by side; every change keeps a version history with diffs. A Ctrl+K palette finds any prompt, and prompts export as SKILL.md files. Dark navy app like a snippet manager or prompt manager, installable as a desktop app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--s1:#121d47;--s2:#1a2759;--line:#2a3a78;--ink:#eef1ff;--mute:#a3add8;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--grn:#8fd6a8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;font-family:"Red Hat Display","IBM Plex Sans Arabic",sans-serif;font-weight:800}
+h1{font-size:clamp(24px,3.4vw,34px)}
+h2{font-size:22px}
+h3{font-size:17px;font-family:inherit;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+button:hover,a.btn:hover{border-color:var(--teal)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.pri:hover{background:#4b5fe8}
+button.ai{background:var(--teal);border-color:var(--teal);color:#06202a;font-weight:700}
+button.ghost{background:transparent}
+button.del{color:#ffb4a6}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;line-height:1.7}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;unicode-bidi:plaintext}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--bg)}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header.top{background:var(--s1);border-bottom:1px solid var(--line);padding-block:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:12px}
+.stat b{display:block;font:800 26px/1.1 "Red Hat Display",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;padding-block:20px;max-width:1400px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;background:transparent}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;gap:4px}
+.card:hover{border-color:var(--blue)}
+.card[aria-current=true]{border-color:var(--teal);background:var(--s2)}
+.card p{margin:0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.tag{font-size:13px;padding:1px 9px;border-radius:999px;color:#06111f;font-weight:500}
+.tag.o{background:var(--s2);color:var(--ink);border:1px solid var(--line)}
+.star{background:none;border:0;min-height:32px;padding:0 6px;font-size:20px;line-height:1;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--yel)}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,28px);align-self:start}
+.back{display:none}
+@media(max-width:860px){.back{display:inline-flex}}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:16px 0 4px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:460px;overflow:auto;unicode-bidi:plaintext;font-size:15px}
+.out mark{background:var(--yel);color:#1a1400;border-radius:4px;padding:0 3px}
+.md{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 14px;max-height:520px;overflow:auto;contain:paint}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.turn{margin-top:10px}
+.turn .q{background:var(--s2);border-radius:10px;padding:8px 12px;font-size:15px;white-space:pre-wrap;margin-bottom:6px}
+.note{font-size:14px;color:var(--mute)}
+.hint{border-inline-start:3px solid var(--teal);padding:8px 12px;background:var(--s2);border-radius:8px;font-size:14px;margin-top:12px}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+.empty svg{width:min(260px,70%);height:auto;display:block;margin:0 auto 14px}
+.score{display:grid;gap:6px;margin-top:12px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:5px}
+.vers{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.vers li{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.diff{white-space:pre-wrap;font:15px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);border-radius:8px;padding:10px;margin-top:8px;max-height:320px;overflow:auto;unicode-bidi:plaintext}
+.diff .a{background:#8fd6a833;display:block}
+.diff .r{background:#e8452c33;display:block;text-decoration:line-through;opacity:.8}
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:#000a}
+dialog .in{padding:22px;display:grid;gap:10px}
+#dPal{margin-top:10vh}
+#palList{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:50vh;overflow:auto}
+#palList li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+#palList li[aria-selected=true]{background:var(--blue);color:#fff}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tpl{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}
+.tpl p{margin:0;font-size:14px;color:var(--mute)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:9;box-shadow:0 8px 30px #0008;max-width:calc(100vw - 24px)}
+#toast button{min-height:36px;background:var(--bg);color:var(--ink);border:0}
+#toast.on{display:flex}
+.src{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.card,button{transition:border-color .15s,background .15s}}
+</style>
+</head>
+<body>
+<claude-header>
+<header class="top band">
+  <div class="row">
+    <div class="sp">
+      <h1>مركز قيادة Claude</h1>
+      <p class="sub">مكتبة برومبتاتك: احفظ، عبّئ، شغّل، حسّن، وقارن. <kbd>Ctrl</kbd>+<kbd>K</kbd> للبحث السريع.</p>
+    </div>
+    <button id="bInst" class="ghost" hidden>ثبّته كتطبيق</button>
+    <button id="bPal" class="ghost">بحث سريع</button>
+    <button id="bTpl" class="ghost">قوالب جاهزة</button>
+    <button id="bBak" class="ghost">نسخ احتياطي</button>
+    <button id="bGen" class="ai" hidden>أنشئ بـ Claude</button>
+    <button id="bNew" class="pri">+ برومبت جديد</button>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+</claude-header>
+
+<main class="band">
+  <section aria-label="المكتبة" id="lib">
+    <div class="tools">
+      <input id="q" type="search" placeholder="ابحث في العناوين والنصوص والوسوم ( / )" aria-label="بحث">
+      <select id="sort" aria-label="الترتيب" style="width:auto">
+        <option value="uses">الأكثر استخداماً</option>
+        <option value="recent">آخر استخدام</option>
+        <option value="new">الأحدث تعديلاً</option>
+        <option value="az">أبجدي</option>
+      </select>
+    </div>
+    <div class="cats" id="cats" role="toolbar" aria-label="التصنيفات"></div>
+    <ul id="list"></ul>
+    <p class="src" id="srcNote"></p>
+  </section>
+  <section class="panel" id="panel"></section>
+</main>
+
+<dialog id="dPal" aria-label="بحث سريع"><div class="in">
+  <input id="palQ" type="search" placeholder="اكتب اسم البرومبت… Enter للنسخ أو الفتح" autocomplete="off">
+  <ul id="palList" role="listbox"></ul>
+  <p class="note"><kbd>↑</kbd><kbd>↓</kbd> للتنقل · <kbd>Enter</kbd> نسخ (أو فتح إن كان فيه متغيرات) · <kbd>Shift</kbd>+<kbd>Enter</kbd> فتح · <kbd>Esc</kbd> إغلاق</p>
+</div></dialog>
+
+<dialog id="dTpl"><div class="in">
+  <div class="row"><h2 class="sp">قوالب جاهزة</h2><button class="ghost" data-close>إغلاق</button></div>
+  <p class="note">قوالب مكتوبة على طريقة Anthropic: دور، سياق داخل وسوم، مهمة واضحة، وصيغة إخراج. أضف ما يناسبك ثم عدّله.</p>
+  <div class="tpls" id="tplList"></div>
+</div></dialog>
+
+<dialog id="dGen"><div class="in">
+  <div class="row"><h2 class="sp">أنشئ برومبت من وصف المهمة</h2><button class="ghost" data-close>إغلاق</button></div>
+  <p class="note">صف ما تريد أن يفعله Claude، وسيكتب لك برومبت كاملاً بمتغيرات جاهزة للتعبئة، كما يفعل مولّد البرومبتات في Anthropic Console.</p>
+  <label for="genT">المهمة</label>
+  <textarea id="genT" rows="4" placeholder="مثلاً: أحوّل ملاحظات اجتماع فوضوية إلى محضر مرتب بالقرارات والمهام والمسؤولين"></textarea>
+  <div class="row"><button class="ai" id="genGo">اكتب البرومبت</button><button class="ghost" id="genStop" hidden>إيقاف</button></div>
+  <div class="out" id="genOut" hidden></div>
+  <div class="row" id="genAct" hidden><button class="pri" id="genSave">احفظه في مكتبتي</button></div>
+</div></dialog>
+
+<dialog id="dSkill"><div class="in">
+  <div class="row"><h2 class="sp">تصدير كمهارة Claude Code</h2><button class="ghost" data-close>إغلاق</button></div>
+  <label for="skName">اسم المهارة (حروف إنجليزية صغيرة وشرطات)</label>
+  <input id="skName" dir="ltr">
+  <p class="note">ضع الملف في <code dir="ltr">.claude/skills/&lt;name&gt;/SKILL.md</code> داخل مشروعك أو في <code dir="ltr">~/.claude/skills/</code>.</p>
+  <div class="out" id="skOut" dir="ltr"></div>
+  <div class="row"><button class="pri" id="skCopy">نسخ</button><button id="skSave" hidden>تنزيل SKILL.md</button></div>
+</div></dialog>
+
+<dialog id="dBak"><div class="in">
+  <div class="row"><h2 class="sp">نسخ احتياطي واستيراد</h2><button class="ghost" data-close>إغلاق</button></div>
+  <p class="note">انسخ مكتبتك كـ JSON واحفظها، أو الصق نسخة سابقة لاستيرادها (تُضاف ولا تحذف شيئاً). يقبل أيضاً قائمة نصوص عادية مفصولة بسطر فيه <code>---</code>.</p>
+  <textarea id="bakTxt" class="code" rows="10" dir="ltr"></textarea>
+  <div class="row"><button id="bakCopy">نسخ المكتبة</button><button id="bakSave" hidden>تنزيل ملف</button><span class="sp"></span><button class="pri" id="bakImp">استيراد ما لصقته</button></div>
+  <p class="note" id="bakMsg"></p>
+</div></dialog>
+
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>تراجع</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+{
+const CATS=[["كتابة","#4fc1c6"],["برمجة","#3b4fd8"],["بحث وتحليل","#f7e463"],["عمل وإنتاجية","#e8452c"],["تعلّم","#8fd6a8"],["تسويق ومحتوى","#f4a259"],["أخرى","#a3add8"]];
+const catColor=c=>(CATS.find(x=>x[0]===c)||["","#a3add8"])[1];
+const TPL=[
+ {title:"مراجعة كود احترافية",cat:"برمجة",tags:["مراجعة","جودة"],note:"قبل الدمج أو عند الشك في جودة كود",body:`أنت مهندس برمجيات أول تراجع كوداً بلغة {اللغة=JavaScript}.
+
+<code>
+{الكود}
+</code>
+
+<context>
+الهدف من هذا الكود: {الهدف}
+</context>
+
+راجع الكود وركّز بالترتيب على:
+1. الأخطاء المنطقية والحالات الحدّية التي تكسره
+2. الثغرات الأمنية
+3. الأداء
+4. الوضوح وسهولة الصيانة
+
+لكل ملاحظة اذكر: السطر، المشكلة، لماذا تهم، والإصلاح المقترح بكود.
+ابدأ بأخطر مشكلة. إن لم تجد مشكلة حقيقية في بند فقل ذلك ولا تخترع.`},
+ {title:"تلخيص مستند طويل",cat:"بحث وتحليل",tags:["تلخيص","مستندات"],note:"للعقود والتقارير والأبحاث",body:`<document>
+{النص}
+</document>
+
+أنا {من أنا} وأحتاج هذا المستند من أجل {الغرض}.
+
+1. اكتب الخلاصة في 3 جمل.
+2. استخرج أهم النقاط في قائمة، مع اقتباس قصير من النص يدعم كل نقطة.
+3. اذكر ما يجب أن أنتبه له أو أتصرف فيه، والمواعيد إن وُجدت.
+4. ما الأسئلة التي يتركها المستند بلا إجابة؟
+
+اعتمد على النص فقط. إن لم يذكر النص شيئاً فقل "غير مذكور".`},
+ {title:"بريد احترافي",cat:"عمل وإنتاجية",tags:["بريد","تواصل"],note:"رسائل العمل الحساسة أو المهمة",body:`اكتب رسالة بريد إلى {المستلم} بخصوص {الموضوع}.
+
+<context>
+علاقتي به: {العلاقة}
+ما أريد تحقيقه: {الهدف}
+نقاط يجب ذكرها: {النقاط}
+</context>
+
+النبرة: {النبرة|رسمية|ودية|حازمة|مختصرة}. الطول: أقل من 150 كلمة.
+أعطني سطر موضوع، ثم الرسالة، ثم نسخة بديلة أقصر.`},
+ {title:"خطة مشروع قابلة للتنفيذ",cat:"عمل وإنتاجية",tags:["تخطيط"],note:"بداية أي مشروع أو هدف كبير",body:`أنت مدير مشاريع خبير. أريد تنفيذ: {المشروع}
+
+<constraints>
+الوقت المتاح: {المدة}
+الموارد: {الموارد}
+</constraints>
+
+قبل الخطة، اسألني حتى 3 أسئلة إن كان هناك ما ينقصك فعلاً.
+ثم قدّم:
+- المراحل مع مدة كل مرحلة
+- أول 5 خطوات أبدأ بها هذا الأسبوع
+- المخاطر الأهم وكيف أتجنبها
+- مقياس واضح لنجاح كل مرحلة`},
+ {title:"شرح مفهوم كأنك مدرّسي",cat:"تعلّم",tags:["شرح","تعلّم"],note:"لفهم أي موضوع جديد بعمق",body:`اشرح لي {المفهوم}.
+
+مستواي الحالي: {المستوى|مبتدئ|متوسط|متقدم}
+لماذا أتعلمه: {السبب}
+
+ابدأ بتشبيه من الحياة اليومية، ثم الشرح الدقيق، ثم مثال عملي.
+اختم بثلاثة أسئلة تختبر فهمي، ولا تعطني الإجابات حتى أجيب.`},
+ {title:"منشور سوشال بأسلوبي",cat:"تسويق ومحتوى",tags:["سوشال","محتوى"],note:"منشورات إكس ولينكدإن وإنستغرام",body:`اكتب منشوراً لمنصة {المنصة|إكس|لينكدإن|إنستغرام|ثريدز} عن {الموضوع}.
+
+<voice>
+أسلوبي: {أسلوبي}
+جمهوري: {الجمهور}
+</voice>
+
+- افتتاحية تجعل القارئ يتوقف في أول سطر
+- فكرة واحدة واضحة
+- دعوة لفعل في النهاية
+تجنّب الكليشيهات وعبارات الذكاء الاصطناعي المعتادة. أعطني 3 نسخ مختلفة الزاوية.`},
+ {title:"مقارنة واتخاذ قرار",cat:"بحث وتحليل",tags:["قرار","مقارنة"],note:"عند الاختيار بين أدوات أو عروض أو خيارات",body:`أحتاج أن أختار بين: {الخيارات}
+
+<context>
+وضعي: {وضعي}
+أهم معاييري بالترتيب: {المعايير}
+</context>
+
+قارن الخيارات في جدول حسب معاييري، ثم أعطني توصية واحدة صريحة مع السبب،
+واذكر متى يكون الخيار الآخر أفضل. إن كانت معلومة غير مؤكدة لديك فقل ذلك.`},
+ {title:"مهمة برمجية لـ Claude Code",cat:"برمجة",tags:["Claude Code","خطة"],note:"ابدأ بها أي ميزة جديدة في مشروعك",body:`المطلوب: {الميزة}
+
+<context>
+المشروع: {وصف المشروع}
+الملفات المعنية غالباً: {الملفات}
+</context>
+
+1. اقرأ الكود المتعلق أولاً ولا تعدّل شيئاً.
+2. اعرض خطة قصيرة بالتغييرات والملفات.
+3. نفّذ بخطوات صغيرة واكتب اختباراً لكل سلوك جديد.
+4. شغّل الاختبارات وأصلح ما يفشل.
+5. لخّص ما تغيّر وما لم تستطع إنجازه.`},
+ {title:"محسّن البرومبت",cat:"أخرى",tags:["ميتا"],note:"عندما لا تعرف كيف تطلب ما تريد",body:`أريد أن أطلب من Claude ما يلي، لكن صياغتي ضعيفة:
+
+<draft>
+{طلبي}
+</draft>
+
+أعد كتابته كبرومبت ممتاز: حدد الدور، ضع السياق داخل وسوم، اجعل المهمة خطوات واضحة، واذكر صيغة الإخراج.
+اسألني أولاً عن أي معلومة ناقصة تؤثر على النتيجة.`},
+ {title:"تحليل بيانات",cat:"بحث وتحليل",tags:["بيانات","Excel"],note:"جداول المبيعات والاستبيانات",body:`<data>
+{البيانات}
+</data>
+
+السؤال الذي أريد إجابته: {السؤال}
+
+1. صِف البيانات باختصار وأي مشاكل فيها (قيم ناقصة، شاذة).
+2. أجب عن السؤال بالأرقام، وأظهر الحساب.
+3. اذكر 3 ملاحظات لم أسأل عنها لكنها مهمة.
+4. اقترح رسماً بيانياً واحداً يوضح النتيجة.`}
+];
+
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const VRX=/\{([^{}\n"';:<>]{1,120})\}/g;
+function pv(raw){
+  const t=raw.trim();
+  if(t.includes("|")){const [n,...o]=t.split("|").map(s=>s.trim());return {name:n,opts:o.filter(Boolean),def:""}}
+  const i=t.indexOf("=");
+  if(i>0)return {name:t.slice(0,i).trim(),def:t.slice(i+1).trim(),opts:[]};
+  return {name:t,def:"",opts:[]};
+}
+function varsOf(b){const m=new Map();for(const x of String(b||"").matchAll(VRX)){const v=pv(x[1]);if(v.name&&!m.has(v.name))m.set(v.name,v)}return [...m.values()]}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS="ccc.prompts.v1",LSF="ccc.fills.v1",LSUI="ccc.ui.v1";
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fmtD=t=>t?new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"}):"";
+
+let items=[],mode="loading",dbColl=null,dbRef=null,sel=null,tab="use",cat="الكل",editing=null,sample=null,downloads=null;
+let ctrl=null,busy="",aiOut="",conv=[],cmp=null,openVer=null;
+const ui=lsGet(LSUI,{});
+let fills=lsGet(LSF,{});
+if(ui.sort)$("#sort").value=ui.sort;
+
+/* ---------- storage ---------- */
+async function put(p,quiet){
+  p.updated=quiet&&p.updated?p.updated:Date.now();
+  const i=items.findIndex(x=>x.id===p.id);
+  if(i<0)items.push(p);else items[i]=p;
+  if(mode==="db"){try{await dbRef.doc(dbColl+"/"+p.id).set(JSON.parse(JSON.stringify(p)))}catch(e){toast("تعذّر الحفظ، حاول مجدداً")}}
+  else lsSet(LS,items);
+  render();
+}
+async function del(id){
+  const p=items.find(x=>x.id===id);if(!p)return;
+  items=items.filter(x=>x.id!==id);
+  if(sel===id)sel=null;
+  if(mode==="db"){try{await dbRef.doc(dbColl+"/"+id).delete()}catch(e){}}else lsSet(LS,items);
+  render();
+  toast("حُذف «"+p.title+"»",()=>put(p,true));
+}
+function newBody(p,body,note){
+  if(body===p.body)return;
+  p.versions=(p.versions||[]).concat({body:p.body,at:p.updated||Date.now(),note:note||""}).slice(-25);
+  p.body=body;
+}
+
+/* ---------- markdown ---------- */
+function md(host,text){
+  if(!host)return;
+  if(window.marked&&window.DOMPurify&&host.attachShadow){
+    const r=host.shadowRoot||host.attachShadow({mode:"open"});
+    let h;try{h=DOMPurify.sanitize(marked.parse(String(text||"")),{FORBID_TAGS:["style","form","input","button","textarea","select","img"],FORBID_ATTR:["style","color","bgcolor"]})}catch(e){h=esc(text)}
+    r.innerHTML=`<style>:host{display:block;color:#eef1ff;font:15px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif}div{unicode-bidi:plaintext}pre{background:#121d47;padding:10px;border-radius:8px;overflow:auto;direction:ltr;text-align:left}code{font-family:ui-monospace,monospace;font-size:14px}table{border-collapse:collapse;display:block;overflow:auto}td,th{border:1px solid #2a3a78;padding:4px 8px}a{color:#4fc1c6}h1,h2,h3{font-size:18px;margin:14px 0 6px}blockquote{border-inline-start:3px solid #4fc1c6;margin:0;padding-inline-start:10px;color:#a3add8}</style><div dir="auto">${h}</div>`;
+  }else{host.style.whiteSpace="pre-wrap";host.textContent=text||""}
+}
+
+/* ---------- render ---------- */
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase();
+  let r=items.filter(p=>(cat==="الكل"||(cat==="★"?p.fav:p.cat===cat))&&(!q||[p.title,p.body,p.note,(p.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  const s=$("#sort").value;
+  r.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(s==="uses"?(b.uses||0)-(a.uses||0)||(b.updated||0)-(a.updated||0):s==="recent"?(b.lastUsed||0)-(a.lastUsed||0):s==="new"?(b.updated||0)-(a.updated||0):a.title.localeCompare(b.title,"ar")));
+  return r;
+}
+function render(){
+  const uses=items.reduce((a,p)=>a+(p.uses||0),0);
+  $("#stats").innerHTML=[[items.length,"برومبت محفوظ"],[items.filter(p=>p.fav).length,"في المفضلة"],[uses,"مرة استخدام"],[items.reduce((a,p)=>a+(p.versions||[]).length,0),"نسخة محفوظة في السجل"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const used=new Set(items.map(p=>p.cat));
+  const cs=["الكل","★",...CATS.map(c=>c[0]).filter(c=>used.has(c)),...[...used].filter(c=>c&&!CATS.some(x=>x[0]===c))];
+  if(!cs.includes(cat))cat="الكل";
+  $("#cats").innerHTML=cs.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-cat="${esc(c)}">${c==="★"?"★ المفضلة":esc(c)}</button>`).join("");
+  const r=filtered();
+  $("#list").innerHTML=mode==="loading"?`<li class="empty">جارٍ تحميل مكتبتك…</li>`:
+    r.length?r.map(p=>{const vc=varsOf(p.body).length;return `<li class="card" tabindex="0" data-id="${esc(p.id)}" aria-current="${p.id===sel}">
+      <div class="row"><h3 class="sp">${esc(p.title)}</h3><button class="star" data-fav="${esc(p.id)}" aria-pressed="${!!p.fav}" aria-label="مفضلة">★</button></div>
+      <p>${esc((p.note||p.body).slice(0,160))}</p>
+      <div class="meta"><span class="tag" style="background:${catColor(p.cat)}">${esc(p.cat||"أخرى")}</span><span>${p.uses||0} استخدام</span>${vc?`<span>${vc} متغيرات</span>`:""}</div>
+    </li>`}).join(""):(items.length?`<li class="empty">لا نتائج لهذا البحث.</li>`:"");
+  $("#srcNote").textContent=mode==="db"?"محفوظة في حسابك على Claude: خاصة بك وتظهر على أي جهاز.":mode==="local"?"محفوظة في هذا المتصفح فقط. استخدم «نسخ احتياطي» لنقلها.":"";
+  renderPanel();
+}
+function emptyPanel(){
+  return `<div class="empty">
+    <svg viewBox="0 0 260 150" aria-hidden="true"><rect x="20" y="30" width="150" height="100" rx="14" fill="#1a2759" stroke="#2a3a78"/><rect x="40" y="52" width="90" height="10" rx="5" fill="#4fc1c6"/><rect x="40" y="72" width="110" height="8" rx="4" fill="#2a3a78"/><rect x="40" y="88" width="70" height="8" rx="4" fill="#2a3a78"/><rect x="62" y="104" width="44" height="14" rx="7" fill="#f7e463"/><rect x="110" y="14" width="130" height="90" rx="14" fill="#121d47" stroke="#3b4fd8"/><rect x="128" y="34" width="60" height="10" rx="5" fill="#3b4fd8"/><rect x="128" y="54" width="94" height="8" rx="4" fill="#2a3a78"/><rect x="128" y="70" width="80" height="8" rx="4" fill="#2a3a78"/><circle cx="222" cy="34" r="7" fill="#e8452c"/></svg>
+    <h2 style="color:var(--ink)">${items.length?"اختر برومبتاً من القائمة":"مكتبتك فارغة"}</h2>
+    <p>${items.length?"أو أنشئ واحداً جديداً، أو اضغط Ctrl+K للبحث السريع.":"ابدأ من القوالب الجاهزة، أو اطلب من Claude أن يكتب لك برومبت، أو اكتب أول برومبت لك. المتغيرات تُكتب هكذا: {الموضوع} أو {النبرة=رسمية} أو {المنصة|إكس|لينكدإن}."}</p>
+    <div class="row" style="justify-content:center"><button class="pri" data-act="tpl">تصفّح القوالب الجاهزة</button>${sample?`<button class="ai" data-act="gen">أنشئ بـ Claude</button>`:""}<button data-act="new">برومبت جديد</button></div>
+  </div>`;
+}
+function valOf(p,v){const f=(fills[p.id]||{})[v.name];return f||v.def||(v.opts[0]||"")}
+function fillText(p,body){
+  const vs=new Map(varsOf(p.body).map(v=>[v.name,v]));
+  return (body??p.body).replace(VRX,(m,k)=>{const v=vs.get(pv(k).name)||pv(k);return valOf(p,v)||m});
+}
+function highlight(p){
+  const vs=new Map(varsOf(p.body).map(v=>[v.name,v]));
+  return p.body.split(VRX).map((s,i)=>{if(i%2===0)return esc(s);const v=vs.get(pv(s).name);const x=v&&valOf(p,v);return x?esc(x):`<mark>${esc("{"+s+"}")}</mark>`}).join("");
+}
+function quality(b){
+  b=b||"";
+  return [["دور واضح",/أنت |you are/i.test(b)?1:0],["سياق منظم",/<[a-z_]+>/i.test(b)?1:/سياق|context/i.test(b)?.5:0],["خطوات أو بنود",/^\s*(\d+[.)]|-|•)/m.test(b)?1:0],["صيغة الإخراج",/(أعطني|قدّم|اكتب|صيغة|جدول|قائمة|format|output)/i.test(b)?1:0],["طول كافٍ",Math.min(1,b.length/400)]];
+}
+function diffLines(a,b){
+  const A=a.split("\n"),B=b.split("\n"),n=A.length,m=B.length;
+  if(n*m>250000)return esc(b);
+  const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,o=[];
+  while(i<n&&j<m){if(A[i]===B[j]){o.push(esc(A[i])+"\n");i++;j++}else if(L[i+1][j]>=L[i][j+1]){o.push(`<span class="r">${esc(A[i++])||" "}</span>`)}else o.push(`<span class="a">${esc(B[j++])||" "}</span>`)}
+  while(i<n)o.push(`<span class="r">${esc(A[i++])||" "}</span>`);
+  while(j<m)o.push(`<span class="a">${esc(B[j++])||" "}</span>`);
+  return o.join("");
+}
+const claudeUrl=t=>{const e=encodeURIComponent(t);return e.length<7000?"https://claude.ai/new?q="+e:"https://claude.ai/new"};
+const stopBtn=()=>busy?`<button class="ghost" data-act="stop">إيقاف</button>`:"";
+function renderPanel(){
+  const P=$("#panel");
+  if(editing){if(!$("#ef"))P.innerHTML=editForm(editing);return}
+  const p=items.find(x=>x.id===sel);
+  if(!p){P.innerHTML=mode==="loading"?"":emptyPanel();return}
+  const vs=varsOf(p.body),f=fills[p.id]||{};
+  const missing=vs.filter(v=>!valOf(p,v)).length;
+  const fin=fillText(p);
+  let body="";
+  if(tab==="use"){
+    body=`${vs.length?`<div class="vars">${vs.map((v,i)=>`<div><label for="v${i}">${esc(v.name)}</label>${v.opts.length?`<select id="v${i}" data-var="${esc(v.name)}">${v.opts.map(o=>`<option ${(f[v.name]||v.opts[0])===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`:/نص|كود|الكود|بيانات|النقاط|طلبي|ملاحظات|المستند/.test(v.name)?`<textarea id="v${i}" rows="3" data-var="${esc(v.name)}" placeholder="${esc(v.def)}">${esc(f[v.name]||"")}</textarea>`:`<input id="v${i}" data-var="${esc(v.name)}" value="${esc(f[v.name]||"")}" placeholder="${esc(v.def)}">`}</div>`).join("")}</div>`:`<p class="note">لا متغيرات في هذا البرومبت. أضف {متغير} داخل النص لتعبئته هنا.</p>`}
+    <label>البرومبت النهائي <span id="miss" style="color:var(--yel)">${missing?`(${missing} متغير لم يُعبّأ)`:""}</span></label>
+    <div class="out" id="final">${highlight(p)}</div>
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="copy">نسخ البرومبت</button><a class="btn" id="openC" data-act="open" href="${esc(claudeUrl(fin))}" target="_blank" rel="noopener">افتح في Claude</a>${sample?`<button class="ai" data-act="run" ${busy?"disabled":""}>شغّله هنا</button>`:""}${vs.length?`<button class="ghost" data-act="clear">مسح القيم</button>`:""}</div>
+    ${conv.length?`<div id="conv">${conv.map((t,i)=>t.role==="user"?(i?`<div class="turn"><div class="q">${esc(t.content)}</div></div>`:""):`<div class="md" data-md="${i}"></div>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><button data-act="copyRun">نسخ آخر رد</button>${stopBtn()}<button class="ghost" data-act="endConv">مسح المحادثة</button></div>
+    ${busy?"":`<form id="fuF" class="row" style="margin-top:8px"><input id="fu" class="sp" placeholder="سؤال متابعة أو طلب تعديل على الرد…" style="width:auto"><button class="ai" type="submit">إرسال</button></form>`}`:""}`;
+  }else if(tab==="improve"){
+    const q=quality(p.body),tot=Math.round(q.reduce((a,x)=>a+x[1],0)/q.length*100);
+    body=`<p class="note">فحص سريع لبنية البرومبت حسب ممارسات Anthropic: ${tot}٪</p>
+    <div class="score">${q.map(([l,v])=>`<div class="bar"><span>${l}</span><i><b style="width:${Math.round(v*100)}%;background:${v>=1?"var(--teal)":v>0?"var(--yel)":"var(--red)"}"></b></i></div>`).join("")}</div>
+    ${sample?`<label for="goal">ما الذي تريد تحسينه؟ (اختياري)</label><input id="goal" placeholder="مثلاً: نتائج أقصر، أو نبرة أكثر رسمية" value="${esc(ui.goal||"")}">
+    <div class="row" style="margin-top:12px"><button class="ai" data-act="improve" ${busy?"disabled":""}>${busy==="improve"?"Claude يعيد الصياغة…":"حسّن مع Claude"}</button>${busy==="improve"?stopBtn():""}</div>
+    ${aiOut?`<label>التغييرات المقترحة (الأخضر جديد، الأحمر محذوف)</label><div class="diff" id="aiOut"></div>
+      <div class="row" style="margin-top:8px"><button class="pri" data-act="accept" ${busy?"disabled":""}>اعتماد واستبدال</button><button data-act="saveNew" ${busy?"disabled":""}>حفظ كبرومبت جديد</button><button data-act="compare" ${busy?"disabled":""}>قارن النتيجتين</button><button class="ghost" data-act="discard">تجاهل</button></div>`:""}
+    ${cmp?`<label>مقارنة النتائج بنفس قيم المتغيرات ${busy==="cmp"?stopBtn():""}</label><div class="cmp"><div><h3>الأصلي</h3><div class="md" id="cmpA"></div></div><div><h3>المحسّن</h3><div class="md" id="cmpB"></div></div></div>`:""}`
+    :`<div class="hint">التحسين بـ Claude غير متاح في هذا العرض (يعمل داخل claude.ai). جرّب: أضف دوراً يبدأ بـ «أنت…»، ضع النصوص الطويلة داخل وسوم مثل &lt;document&gt;، اكتب المهمة كخطوات مرقمة، وحدد شكل الإجابة.</div>`}`;
+  }else if(tab==="history"){
+    const v=(p.versions||[]).slice().reverse();
+    body=v.length?`<p class="note">كل تعديل على النص يحفظ النسخة السابقة هنا (آخر 25 نسخة). اعرض الفرق أو استعد أي نسخة.</p>
+    <ul class="vers">${v.map((x,k)=>{const idx=v.length-1-k;return `<li><div class="row"><b class="sp">${fmtD(x.at)}${x.note?` · ${esc(x.note)}`:""}</b><button data-ver="${idx}">${openVer===idx?"إخفاء الفرق":"الفرق مع الحالي"}</button><button data-restore="${idx}">استعادة</button></div>${openVer===idx?`<div class="diff">${diffLines(x.body,p.body)}</div>`:""}</li>`}).join("")}</ul>`
+    :`<p class="note" style="margin-top:12px">لا نسخ سابقة بعد. عندما تعدّل نص البرومبت أو تعتمد نسخة محسّنة، تُحفظ النسخة القديمة هنا تلقائياً.</p>`;
+  }else{
+    body=`<div class="out">${esc(p.body)}</div>${p.note?`<p class="note">متى أستخدمه: ${esc(p.note)}</p>`:""}
+    <div class="meta" style="margin-top:8px">${(p.tags||[]).map(t=>`<span class="tag o">${esc(t)}</span>`).join("")}<span>آخر تعديل ${fmtD(p.updated)}</span>${p.lastUsed?`<span>آخر استخدام ${fmtD(p.lastUsed)}</span>`:""}</div>
+    <div class="row" style="margin-top:14px"><button class="pri" data-act="edit">تعديل</button><button data-act="dup">نسخة مكررة</button><button data-act="skill">تصدير كمهارة SKILL.md</button><button data-act="copyRaw">نسخ النص الخام</button><span class="sp"></span><button class="del ghost" data-act="del">حذف</button></div>`;
+  }
+  P.innerHTML=`<div class="row"><button class="ghost back" data-act="back">↑ القائمة</button><span class="tag" style="background:${catColor(p.cat)}">${esc(p.cat||"أخرى")}</span><span class="sp"></span><button class="star" data-fav="${esc(p.id)}" aria-pressed="${!!p.fav}" aria-label="مفضلة">★</button></div>
+  <h2 style="margin-top:8px">${esc(p.title)}</h2>
+  <div class="tabs" role="tablist">${[["use","استخدام"],["improve","تحسين ومقارنة"],["history",`السجل (${(p.versions||[]).length})`],["info","التفاصيل والتصدير"]].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>
+  ${body}`;
+  paint();
+}
+function paint(){
+  const p=items.find(x=>x.id===sel);
+  const ao=$("#aiOut");if(ao&&p)ao.innerHTML=busy==="improve"?esc(aiOut):diffLines(p.body,aiOut);
+  document.querySelectorAll("[data-md]").forEach(el=>md(el,conv[+el.dataset.md]?.content||"Claude يكتب…"));
+  if(cmp){md($("#cmpA"),cmp.a||"…");md($("#cmpB"),cmp.b||"…")}
+}
+function editForm(p){
+  const isNew=!items.some(x=>x.id===p.id);
+  return `<h2>${isNew?"برومبت جديد":"تعديل البرومبت"}</h2>
+  <form id="ef">
+  <label for="eT">العنوان</label><input id="eT" required value="${esc(p.title)}" placeholder="مثلاً: مراجعة عقد إيجار">
+  <div class="vars"><div><label for="eC">التصنيف</label><input id="eC" list="catList" value="${esc(p.cat||"")}" placeholder="اختر أو اكتب تصنيفاً"><datalist id="catList">${CATS.map(c=>`<option value="${c[0]}">`).join("")}</datalist></div>
+  <div><label for="eG">وسوم (افصل بفاصلة)</label><input id="eG" value="${esc((p.tags||[]).join("، "))}"></div></div>
+  <label for="eB">نص البرومبت</label>
+  <textarea id="eB" class="code" rows="14" required>${esc(p.body)}</textarea>
+  <p class="note">متغير عادي <code>{الموضوع}</code> · بقيمة افتراضية <code>{النبرة=رسمية}</code> · قائمة اختيار <code>{المنصة|إكس|لينكدإن}</code></p>
+  <p class="note" id="eVars"></p>
+  <label for="eN">متى أستخدمه؟</label><input id="eN" value="${esc(p.note||"")}">
+  ${isNew?"":`<label for="eV">ملاحظة التغيير (تظهر في السجل)</label><input id="eV" placeholder="مثلاً: أضفت شرط الطول">`}
+  <div class="row" style="margin-top:16px"><button class="pri" type="submit">حفظ (Ctrl+Enter)</button><button type="button" class="ghost" data-act="cancel">إلغاء</button></div>
+  </form>`;
+}
+function showVars(){const b=$("#eB"),n=$("#eVars");if(b&&n){const v=varsOf(b.value);n.textContent=v.length?"المتغيرات: "+v.map(x=>x.name+(x.opts.length?" ("+x.opts.join(" / ")+")":x.def?" = "+x.def:"")).join("، "):"لا متغيرات بعد."}}
+
+/* ---------- helpers ---------- */
+let tTimer;
+function toast(msg,undo){
+  $("#tMsg").textContent=msg;const u=$("#tUndo");u.hidden=!undo;u.onclick=()=>{undo&&undo();$("#toast").classList.remove("on")};
+  $("#toast").classList.add("on");clearTimeout(tTimer);tTimer=setTimeout(()=>$("#toast").classList.remove("on"),undo?7000:2500);
+}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);toast("نُسخ ✓");return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();if(ok){toast("نُسخ ✓");return true}}catch(e){}
+  toast("تعذّر النسخ: حدد النص وانسخه يدوياً");return false;
+}
+function resetWork(){ctrl?.abort();ctrl=null;busy="";aiOut="";conv=[];cmp=null;openVer=null}
+function select(id,keepTab){if(id!==sel)resetWork();sel=id;editing=null;if(!keepTab)tab="use";render();if(innerWidth<=860)$("#panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+function openNew(base){editing=Object.assign({id:uid(),title:"",cat:"",tags:[],body:"",note:"",fav:false,uses:0,created:Date.now()},base||{});$("#panel").innerHTML="";render();setTimeout(()=>{$("#eT")?.focus();showVars();$("#panel").scrollIntoView({block:"nearest"})},0)}
+function addTpl(i){const t=TPL[i];const p={...t,tags:[...t.tags],id:uid(),fav:false,uses:0,created:Date.now()};put(p);select(p.id);toast("أُضيف «"+t.title+"» إلى مكتبتك")}
+function bump(p){p.uses=(p.uses||0)+1;p.lastUsed=Date.now();put(p,true)}
+const errMsg=e=>e?.code==="rate_limited"?"تجاوزت الحد المؤقت، انتظر قليلاً ثم حاول":e?.code==="not_granted"?"لم يُسمح باستدعاء Claude من هذه الصفحة":"تعذّر الاتصال بـ Claude الآن";
+const aborted=e=>e?.name==="AbortError"||e?.code==="aborted"||e?.code==="cancelled";
+async function ask(input,onText,opts){
+  return (await sample(input,Object.assign({signal:ctrl.signal,cache:false,onText:({text})=>onText(text)},opts||{}))).text;
+}
+
+/* ---------- Claude features ---------- */
+async function improve(p){
+  const goal=($("#goal")?.value||"").trim();ui.goal=goal;lsSet(LSUI,ui);
+  ctrl=new AbortController();busy="improve";aiOut="";cmp=null;renderPanel();
+  const msg=`أنت خبير في هندسة البرومبتات لنماذج Claude. أعد كتابة البرومبت التالي ليعطي نتائج أفضل وفق ممارسات Anthropic:
+- حدد دوراً مناسباً في سطر واحد.
+- ضع السياق والمدخلات الطويلة داخل وسوم XML واضحة (مثل <context> و<document>).
+- اكتب المهمة كخطوات مرقمة واضحة، واذكر صيغة الإخراج المطلوبة والطول.
+- أضف تعليمات تمنع الاختلاق عند الحاجة.
+- احتفظ بكل متغير مكتوب بين أقواس معقوفة {هكذا} كما هو حرفياً بما في ذلك ما بعد = أو |، ولا تضف متغيرات جديدة إلا إذا كانت ضرورية.
+- اكتب بنفس لغة البرومبت الأصلي.
+${goal?"- هدف المستخدم من التحسين: "+goal+"\n":""}
+أعد نص البرومبت المحسّن فقط، بدون مقدمة أو شرح أو علامات كود.
+
+<original_prompt>
+${p.body}
+</original_prompt>`;
+  try{aiOut=(await ask(msg,t=>{aiOut=t;const o=$("#aiOut");if(o)o.textContent=t;else renderPanel()})).trim().replace(/^```\w*\n?|\n?```$/g,"")}
+  catch(e){if(!aborted(e))toast(errMsg(e))}
+  busy="";ctrl=null;renderPanel();
+}
+async function run(p,follow){
+  ctrl=new AbortController();busy="run";
+  if(!follow){conv=[{role:"user",content:fillText(p)}];bump(p)}else conv.push({role:"user",content:follow});
+  conv.push({role:"assistant",content:""});const k=conv.length-1;renderPanel();
+  try{conv[k].content=await ask(conv.slice(0,k),t=>{conv[k].content=t;md(document.querySelector(`[data-md="${k}"]`),t)},{modelTier:"default"})}
+  catch(e){if(!aborted(e))toast(errMsg(e));if(!conv[k].content)conv.splice(k-1,2)}
+  busy="";ctrl=null;renderPanel();
+  if(conv.length)setTimeout(()=>$("#fu")?.focus({preventScroll:true}),0);
+}
+async function compare(p){
+  ctrl=new AbortController();busy="cmp";cmp={a:"",b:""};renderPanel();
+  const A=fillText(p),B=fillText(p,aiOut);
+  try{await Promise.all([ask(A,t=>{cmp.a=t;md($("#cmpA"),t)},{modelTier:"default"}).then(t=>cmp.a=t),ask(B,t=>{cmp.b=t;md($("#cmpB"),t)},{modelTier:"default"}).then(t=>cmp.b=t)])}
+  catch(e){if(!aborted(e))toast(errMsg(e))}
+  busy="";ctrl=null;renderPanel();
+}
+let gen=null;
+async function generate(){
+  const task=$("#genT").value.trim();if(!task)return $("#genT").focus();
+  ctrl=new AbortController();busy="gen";gen=null;
+  $("#genGo").disabled=true;$("#genStop").hidden=false;$("#genOut").hidden=false;$("#genAct").hidden=true;$("#genOut").textContent="Claude يكتب…";
+  const msg=`أنت خبير في هندسة البرومبتات لنماذج Claude. اكتب برومبت عالي الجودة يمكن إعادة استخدامه لهذه المهمة:
+
+<task>
+${task}
+</task>
+
+قواعد البرومبت:
+- يبدأ بدور مناسب ("أنت ...").
+- يضع المدخلات المتغيرة كمتغيرات بين أقواس معقوفة بالعربية مثل {النص}. استخدم {الاسم=قيمة} لقيمة افتراضية و{الاسم|خيار1|خيار2} لقائمة اختيار عند الحاجة. لا تستخدم : أو علامات تنصيص داخل الأقواس.
+- يضع المدخلات الطويلة داخل وسوم XML.
+- يكتب المهمة كخطوات مرقمة ويحدد صيغة الإخراج وطوله، ويمنع الاختلاق.
+- بنفس لغة وصف المهمة.
+
+أجب بهذا الشكل بالضبط وبدون أي شيء آخر:
+TITLE: عنوان قصير
+CATEGORY: واحد من: ${CATS.map(c=>c[0]).join("، ")}
+NOTE: متى يُستخدم في جملة قصيرة
+---
+نص البرومبت`;
+  try{
+    const t=await ask(msg,x=>{$("#genOut").textContent=x});
+    const m=t.split(/\n-{3,}\n/);const head=m[0]||"",bodyTxt=(m.slice(1).join("\n---\n")||"").trim();
+    const g=k=>(head.match(new RegExp("^"+k+":\\s*(.+)$","m"))||[])[1]?.trim()||"";
+    gen={title:g("TITLE")||task.slice(0,50),cat:CATS.some(c=>c[0]===g("CATEGORY"))?g("CATEGORY"):"أخرى",note:g("NOTE"),body:bodyTxt||t.trim()};
+    $("#genOut").textContent=gen.body;$("#genAct").hidden=false;
+  }catch(e){if(!aborted(e))toast(errMsg(e));$("#genOut").hidden=!$("#genOut").textContent||$("#genOut").textContent==="Claude يكتب…"}
+  busy="";ctrl=null;$("#genGo").disabled=false;$("#genStop").hidden=true;
+}
+function skillMd(p,name){
+  const vs=varsOf(p.body);
+  const desc=(p.title+(p.note?". استخدمها "+p.note:"")).replace(/\s+/g," ").replace(/"/g,"'");
+  return `---
+name: ${name}
+description: "${desc}"
+---
+
+# ${p.title}
+
+${vs.length?`## Inputs to collect first
+Ask the user for any of these that they have not given yet:
+${vs.map(v=>"- "+v.name+(v.opts.length?" (one of: "+v.opts.join(", ")+")":v.def?" (default: "+v.def+")":"")).join("\n")}
+
+`:""}## Instructions
+${p.body}
+`;
+}
+function openSkill(p){
+  const n=$("#skName");n.value=p.skill||("prompt-"+p.id.slice(-6));
+  const nm=()=>n.value||"my-skill";
+  const upd=()=>{n.value=n.value.toLowerCase().replace(/[^a-z0-9-]+/g,"-").slice(0,64);$("#skOut").textContent=skillMd(p,nm())};
+  n.oninput=upd;upd();
+  $("#skCopy").onclick=()=>copy(skillMd(p,nm()));
+  $("#skSave").hidden=!downloads;
+  $("#skSave").onclick=async()=>{try{await downloads.save({filename:"SKILL.md",data:skillMd(p,nm())})}catch(e){toast("لم يتم التنزيل")}};
+  n.onchange=()=>{p.skill=n.value;put(p,true)};
+  $("#dSkill").showModal();
+}
+
+/* ---------- palette ---------- */
+let palIdx=0,palRes=[];
+function openPal(){$("#palQ").value="";drawPal();$("#dPal").showModal();$("#palQ").focus()}
+function drawPal(){
+  const q=$("#palQ").value.trim().toLowerCase();
+  palRes=items.filter(p=>!q||[p.title,p.cat,(p.tags||[]).join(" "),p.body].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>(q&&a.title.toLowerCase().includes(q)?0:1)-(q&&b.title.toLowerCase().includes(q)?0:1)||(b.fav?1:0)-(a.fav?1:0)||(b.lastUsed||0)-(a.lastUsed||0)).slice(0,30);
+  palIdx=Math.min(palIdx,Math.max(0,palRes.length-1));
+  $("#palList").innerHTML=palRes.length?palRes.map((p,i)=>`<li role="option" data-pal="${i}" aria-selected="${i===palIdx}"><span class="sp">${p.fav?"★ ":""}${esc(p.title)}</span><span class="tag" style="background:${catColor(p.cat)}">${esc(p.cat)}</span>${varsOf(p.body).length?`<span>متغيرات</span>`:""}</li>`).join(""):`<li>لا نتائج</li>`;
+  $(`#palList [aria-selected=true]`)?.scrollIntoView({block:"nearest"});
+}
+function palGo(i,open){
+  const p=palRes[i];if(!p)return;$("#dPal").close();
+  if(!open&&!varsOf(p.body).some(v=>!valOf(p,v))){copy(fillText(p)).then(ok=>ok&&bump(p));return}
+  select(p.id);
+}
+$("#palQ").addEventListener("input",()=>{palIdx=0;drawPal()});
+$("#palQ").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){e.preventDefault();palIdx=Math.min(palIdx+1,palRes.length-1);drawPal()}
+  else if(e.key==="ArrowUp"){e.preventDefault();palIdx=Math.max(palIdx-1,0);drawPal()}
+  else if(e.key==="Enter"){e.preventDefault();palGo(palIdx,e.shiftKey)}
+});
+$("#palList").addEventListener("click",e=>{const li=e.target.closest("[data-pal]");if(li)palGo(+li.dataset.pal,false)});
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-act=open]");
+  if(a){const p=items.find(x=>x.id===sel);if(p){const t=fillText(p);copy(t);bump(p);if(a.href==="https://claude.ai/new")toast("البرومبت طويل: نُسخ، الصقه في Claude")}return}
+  const t=e.target.closest("button,[data-id]");if(!t||t.closest("#palList"))return;
+  const p=items.find(x=>x.id===sel);
+  if(t.dataset.close!==undefined)return t.closest("dialog").close();
+  if(t.dataset.fav){e.stopPropagation();const q=items.find(x=>x.id===t.dataset.fav);if(q){q.fav=!q.fav;put(q,true)}return}
+  if(t.dataset.cat!==undefined){cat=t.dataset.cat;return render()}
+  if(t.dataset.tab){tab=t.dataset.tab;return renderPanel()}
+  if(t.dataset.tplAdd!==undefined){addTpl(+t.dataset.tplAdd);return $("#dTpl").close()}
+  if(t.dataset.ver!==undefined){openVer=openVer===+t.dataset.ver?null:+t.dataset.ver;return renderPanel()}
+  if(t.dataset.restore!==undefined&&p){const v=p.versions[+t.dataset.restore];if(v){const old=p.body;newBody(p,v.body,"قبل الاستعادة");openVer=null;put(p);toast("استُعيدت النسخة",()=>{newBody(p,old,"تراجع");put(p)})}return}
+  if(t.dataset.id&&!t.dataset.act)return select(t.dataset.id);
+  switch(t.dataset.act){
+    case "tpl":return openTpl();
+    case "gen":return openGen();
+    case "new":return openNew();
+    case "back":return $("#lib").scrollIntoView();
+    case "cancel":editing=null;return render();
+    case "copy":if(p)copy(fillText(p)).then(ok=>ok&&bump(p));return;
+    case "copyRaw":if(p)copy(p.body);return;
+    case "clear":if(p){delete fills[p.id];lsSet(LSF,fills);renderPanel()}return;
+    case "run":if(p&&!busy)run(p);return;
+    case "copyRun":{const l=[...conv].reverse().find(x=>x.role==="assistant");if(l)copy(l.content);return}
+    case "endConv":ctrl?.abort();conv=[];return renderPanel();
+    case "stop":ctrl?.abort();return;
+    case "improve":if(p&&!busy)improve(p);return;
+    case "compare":if(p&&aiOut&&!busy)compare(p);return;
+    case "accept":if(p&&aiOut){const old=p.body;newBody(p,aiOut,"تحسين بـ Claude");aiOut="";cmp=null;put(p);toast("اعتُمدت النسخة المحسّنة (القديمة في السجل)",()=>{newBody(p,old,"تراجع");put(p)})}return;
+    case "saveNew":if(p&&aiOut){const n={...JSON.parse(JSON.stringify(p)),id:uid(),title:p.title+" (محسّن)",body:aiOut,versions:[],uses:0,fav:false,created:Date.now()};put(n);select(n.id)}return;
+    case "discard":aiOut="";cmp=null;return renderPanel();
+    case "edit":if(p)openNew(JSON.parse(JSON.stringify(p)));return;
+    case "dup":if(p){const n={...JSON.parse(JSON.stringify(p)),id:uid(),title:p.title+" (نسخة)",versions:[],uses:0,created:Date.now()};put(n);select(n.id)}return;
+    case "skill":if(p)openSkill(p);return;
+    case "del":if(p)del(p.id);return;
+  }
+});
+document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K"||e.code==="KeyK")){e.preventDefault();if(!$("#dPal").open)openPal();return}
+  if(e.key==="/"&&!typing&&!document.querySelector("dialog[open]")){e.preventDefault();$("#q").focus()}
+  if(e.key==="Enter"&&e.target.matches?.(".card")){select(e.target.dataset.id)}
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&$("#ef")){e.preventDefault();$("#ef").requestSubmit()}
+});
+document.addEventListener("input",e=>{
+  const v=e.target.dataset?.var;
+  if(v!==undefined&&sel){(fills[sel]=fills[sel]||{})[v]=e.target.value;lsSet(LSF,fills);const p=items.find(x=>x.id===sel);
+    if(p){const f=$("#final");if(f)f.innerHTML=highlight(p);const o=$("#openC");if(o)o.href=claudeUrl(fillText(p));const m=varsOf(p.body).filter(x=>!valOf(p,x)).length;const mi=$("#miss");if(mi)mi.textContent=m?`(${m} متغير لم يُعبّأ)`:""}}
+  if(e.target.id==="eB")showVars();
+});
+document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"&&e.target.dataset.var!==undefined)e.target.dispatchEvent(new Event("input",{bubbles:true}))});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="fuF"){const p=items.find(x=>x.id===sel);const q=$("#fu").value.trim();if(p&&q&&!busy)run(p,q);return}
+  if(e.target.id!=="ef")return;
+  const p=editing;const orig=items.find(x=>x.id===p.id);
+  const body=$("#eB").value;
+  p.title=$("#eT").value.trim();p.cat=$("#eC").value.trim()||"أخرى";p.tags=$("#eG").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean);p.note=$("#eN").value.trim();
+  if(!p.title||!body.trim())return;
+  if(orig){p.body=orig.body;p.updated=orig.updated;newBody(p,body,($("#eV")?.value||"").trim()||"تعديل")}else p.body=body;
+  editing=null;sel=p.id;tab="use";put(p);toast("حُفظ ✓");
+});
+$("#q").addEventListener("input",render);
+$("#sort").addEventListener("change",()=>{ui.sort=$("#sort").value;lsSet(LSUI,ui);render()});
+$("#bNew").onclick=()=>openNew();
+$("#bTpl").onclick=()=>openTpl();
+$("#bPal").onclick=openPal;
+$("#bGen").onclick=()=>openGen();
+function openGen(){if(!sample)return;$("#genOut").hidden=true;$("#genAct").hidden=true;$("#dGen").showModal();$("#genT").focus()}
+$("#genGo").onclick=()=>{if(!busy)generate()};
+$("#genStop").onclick=()=>ctrl?.abort();
+$("#genSave").onclick=()=>{if(!gen)return;const p={...gen,id:uid(),tags:["مولَّد"],fav:false,uses:0,created:Date.now()};put(p);$("#dGen").close();$("#genT").value="";gen=null;select(p.id);toast("حُفظ البرومبت الجديد")};
+$("#dGen").addEventListener("close",()=>{if(busy==="gen")ctrl?.abort()});
+function openTpl(){
+  const have=new Set(items.map(p=>p.title));
+  $("#tplList").innerHTML=TPL.map((t,i)=>`<div class="tpl"><span class="tag" style="background:${catColor(t.cat)};justify-self:start">${esc(t.cat)}</span><h3>${esc(t.title)}</h3><p>${esc(t.note)}</p><p>${varsOf(t.body).length} متغيرات</p><button data-tpl-add="${i}" ${have.has(t.title)?"disabled":""}>${have.has(t.title)?"في مكتبتك":"أضف إلى مكتبتي"}</button></div>`).join("");
+  $("#dTpl").showModal();
+}
+$("#bBak").onclick=()=>{$("#bakTxt").value="";$("#bakMsg").textContent="";$("#bakSave").hidden=!downloads;$("#dBak").showModal()};
+const bakJson=()=>JSON.stringify({app:"claude-command-center",version:2,items},null,2);
+$("#bakCopy").onclick=()=>{$("#bakTxt").value=bakJson();copy(bakJson())};
+$("#bakSave").onclick=async()=>{try{await downloads.save({filename:"claude-prompts-backup.json",data:bakJson()})}catch(e){toast("لم يتم التنزيل")}};
+$("#bakImp").onclick=async()=>{
+  const raw=$("#bakTxt").value.trim();if(!raw)return;
+  let arr;
+  try{const d=JSON.parse(raw);arr=Array.isArray(d)?d:d.items||d.prompts}catch(e){arr=raw.split(/\n-{3,}\n/).map(s=>s.trim()).filter(Boolean).map(s=>({title:s.split("\n")[0].replace(/^#+\s*/,"").slice(0,80),body:s}))}
+  if(!Array.isArray(arr)){$("#bakMsg").textContent="لم أتعرف على صيغة النص.";return}
+  let n=0;const have=new Set(items.map(p=>p.id));
+  for(const x of arr){
+    const body=typeof x?.body==="string"?x.body:typeof x?.prompt==="string"?x.prompt:typeof x?.content==="string"?x.content:null;
+    const title=typeof x?.title==="string"?x.title:typeof x?.name==="string"?x.name:body?.split("\n")[0]?.slice(0,80);
+    if(!body||!title)continue;
+    const p={id:have.has(x.id)||!x.id?uid():String(x.id),title:title.slice(0,200),cat:String(x.cat||x.category||"أخرى").slice(0,40),tags:Array.isArray(x.tags)?x.tags.map(String).slice(0,12):[],body,note:String(x.note||""),fav:!!x.fav,uses:+x.uses||0,lastUsed:+x.lastUsed||0,created:+x.created||Date.now(),versions:Array.isArray(x.versions)?x.versions.filter(v=>typeof v?.body==="string").slice(-25):[]};
+    have.add(p.id);await put(p);n++}
+  $("#bakMsg").textContent=n?"استُورد "+n+" برومبت.":"لم أجد برومبتات صالحة في النص.";
+};
+
+/* ---------- boot ---------- */
+render();
+let settled=false;
+const useLocal=()=>{if(settled)return;settled=true;mode="local";items=lsGet(LS,[]);render()};
+const timer=setTimeout(useLocal,10000);
+(async()=>{
+  try{
+    const C=window.claude;
+    if(!C?.use){clearTimeout(timer);return useLocal()}
+    C.use("sample").then(s=>{sample=s;$("#bGen").hidden=!s;renderPanel()}).catch(()=>{});
+    C.use("downloads").then(d=>{downloads=d}).catch(()=>{});
+    C.use("desktop").then(async d=>{if(!d?.install)return;const b=$("#bInst");const st=await d.install.state();
+      if(st==="available"){b.hidden=false;b.onclick=async()=>{try{await d.install.request()}catch(e){toast("لم يكتمل التثبيت")}}}
+      else if(st==="installed"&&d.install.open){b.hidden=false;b.textContent="افتح التطبيق";b.onclick=()=>d.install.open()}}).catch(()=>{});
+    const [db,user]=await Promise.all([C.use("db"),C.use("user")]);
+    if(!db||!user){clearTimeout(timer);return useLocal()}
+    const id=await user.id();
+    if(!id||settled){clearTimeout(timer);return useLocal()}
+    dbRef=db;dbColl="data/users/"+id;
+    db.collection(dbColl).onSnapshot(snap=>{
+      clearTimeout(timer);
+      if(settled&&mode!=="db")return;
+      settled=true;mode="db";
+      items=snap.docs.map(d=>{const x=d.data();return {...x,id:x.id||d.id}});
+      if(sel&&!items.some(x=>x.id===sel)&&!editing)sel=null;
+      render();
+    },()=>{clearTimeout(timer);useLocal()});
+  }catch(e){clearTimeout(timer);useLocal()}
+})();
+}
+</script>
+</body>
+</html>
